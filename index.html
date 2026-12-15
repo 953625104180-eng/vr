@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>VR Candy Land</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+}
+
+#hud {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 10;
+    background: #ffffffdd;
+    color: #a52d85;
+    padding: 12px 20px;
+    border-radius: 18px;
+    border: 3px solid #ff78bd;
+}
+
+#start {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #f8b9e1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #812d91;
+}
+
+#start button {
+    background: #ff399f;
+    color: white;
+    border: 0;
+    padding: 16px 35px;
+    font-size: 22px;
+    border-radius: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">
+    <h2>🍭 CANDY LAND</h2>
+    <p>⭐ Score: <span id="score">0</span>/10</p>
+    <p id="msg">Collect the stars!</p>
+</div>
+
+<div id="start">
+    <h1>🌈 VR CANDY LAND 🍭</h1>
+    <h2>Collect 10 Magic Stars!</h2>
+    <button id="startBtn">PLAY NOW</button>
+</div>
+
+<a-scene
+    background="color: #a5e8ff"
+    cursor="rayOrigin: mouse"
+    renderer="antialias: true">
+
+    <!-- IMAGE ASSETS -->
+
+    <a-assets>
+
+        <img id="bg"
+             src="images/background.jpg">
+
+        <img id="character"
+             src="images/character.png">
+
+        <img id="candy"
+             src="images/candy.png">
+
+        <img id="star"
+             src="images/star.png">
+
+    </a-assets>
+
+
+    <!-- BACKGROUND IMAGE -->
+
+    <a-plane
+        position="0 5 -18"
+        width="35"
+        height="18"
+        src="#bg">
+    </a-plane>
+
+
+    <!-- GROUND -->
+
+    <a-plane
+        position="0 0 0"
+        rotation="-90 0 0"
+        width="100"
+        height="100"
+        color="#a5e98a">
+    </a-plane>
+
+
+    <!-- LIGHT -->
+
+    <a-light type="ambient" intensity="1"></a-light>
+
+    <a-light
+        type="directional"
+        position="0 8 5"
+        intensity="1">
+    </a-light>
+
+
+    <!-- CHARACTER IMAGE -->
+
+    <a-image
+        src="#character"
+        position="-3 1.4 -5"
+        width="2"
+        height="2.5"
+        transparent="true"
+        animation="property: position;
+        to: -3 1.7 -5;
+        dir: alternate;
+        loop: true;
+        dur: 1500">
+    </a-image>
+
+
+    <!-- CANDY IMAGES -->
+
+    <a-image
+        src="#candy"
+        position="3 1 -5"
+        width="1.5"
+        height="1.5"
+        transparent="true">
+    </a-image>
+
+    <a-image
+        src="#candy"
+        position="-5 1 -8"
+        width="1.5"
+        height="1.5"
+        transparent="true">
+    </a-image>
+
+    <a-image
+        src="#candy"
+        position="5 1 -9"
+        width="1.5"
+        height="1.5"
+        transparent="true">
+    </a-image>
+
+
+    <!-- STAR COLLECTION COMPONENT -->
+
+    <script>
+
+    let score = 0;
+    let started = false;
+
+    AFRAME.registerComponent('collect-star', {
+
+        init: function() {
+
+            this.el.addEventListener('click', () => {
+
+                if (!started) return;
+
+                if (this.el.getAttribute('collected')) return;
+
+                this.el.setAttribute('collected', true);
+
+                this.el.setAttribute('visible', false);
+
+                score++;
+
+                document.getElementById('score')
+                    .innerText = score;
+
+                document.getElementById('msg')
+                    .innerText = 'Wonderful! ⭐';
+
+                if (score === 10) {
+
+                    started = false;
+
+                    document.getElementById('msg')
+                        .innerText = '🏆 YOU WIN!';
+
+                    document.getElementById('start')
+                        .style.display = 'flex';
+
+                    document.querySelector('#start h1')
+                        .innerText = '🎉 YOU WIN! 🎉';
+
+                    document.querySelector('#start h2')
+                        .innerText = 'All 10 stars collected!';
+
+                    document.getElementById('startBtn')
+                        .innerText = 'PLAY AGAIN';
+
+                }
+
+            });
+
+        }
+
+    });
+
+
+    // START AND RESTART
+
+    function startGame() {
+
+        score = 0;
+        started = true;
+
+        document.getElementById('score').innerText = 0;
+
+        document.getElementById('msg').innerText =
+            'Find all the stars!';
+
+        document.querySelectorAll('.collectible')
+            .forEach(star => {
+                star.setAttribute('visible', true);
+                star.removeAttribute('collected');
+            });
+
+        document.getElementById('start')
+            .style.display = 'none';
+
+    }
+
+    document.getElementById('startBtn')
+        .addEventListener('click', startGame);
+
+
+    // VR THUMBSTICK TURN
+
+    AFRAME.registerComponent('thumbstick-turn', {
+
+        init: function() {
+
+            this.el.addEventListener('thumbstickmoved', evt => {
+
+                if (Math.abs(evt.detail.x) > 0.2) {
+
+                    const rig =
+                        document.querySelector('#rig');
+
+                    const rotation =
+                        rig.getAttribute('rotation');
+
+                    rotation.y -= evt.detail.x * 2;
+
+                    rig.setAttribute('rotation', rotation);
+
+                }
+
+            });
+
+        }
+
+    });
+
+    </script>
+
+
+    <!-- COLLECTIBLE STAR IMAGES -->
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="-4 2 -4"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star
+        animation="property: rotation;
+        to: 0 360 0;
+        loop: true;
+        dur: 3000">
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="-2 2.5 -6"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="0 2 -4"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="2 2.5 -6"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="4 2 -4"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="-5 2 -10"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="-2 3 -11"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="2 2 -11"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="5 2 -10"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+    <a-image
+        class="collectible"
+        src="#star"
+        position="0 3 -13"
+        width="0.9"
+        height="0.9"
+        transparent="true"
+        collect-star>
+    </a-image>
+
+
+    <!-- PLAYER RIG -->
+
+    <a-entity id="rig"
+        position="0 0 2"
+        wasd-controls>
+
+        <a-camera
+            position="0 1.6 0"
+            look-controls>
+
+            <a-cursor
+                color="#ff3399"
+                raycaster="objects: .collectible">
+            </a-cursor>
+
+        </a-camera>
+
+        <!-- LEFT VR CONTROLLER -->
+
+        <a-entity
+            laser-controls="hand: left"
+            raycaster="objects: .collectible"
+            thumbstick-turn>
+        </a-entity>
+
+        <!-- RIGHT VR CONTROLLER -->
+
+        <a-entity
+            laser-controls="hand: right"
+            raycaster="objects: .collectible"
+            thumbstick-turn>
+        </a-entity>
+
+    </a-entity>
+
+</a-scene>
+
+</body>
+</html>
